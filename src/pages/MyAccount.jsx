@@ -22,7 +22,7 @@ export default function MyAccount() {
       setCurrent(''); setNewPw(''); setConfirm('');
       setToast('Password changed successfully');
     } catch (e) {
-      setError(e.response?.data?.error || 'Could not change password');
+      setError(typeof e.response?.data?.error === 'string' ? e.response.data.error : (e.response?.data?.error?.message || 'Could not change password'));
     }
   };
 
