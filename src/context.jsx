@@ -33,8 +33,8 @@ export function AppProvider({ children }) {
     } catch (e) { /* backend may not be up yet */ }
   }, []);
 
-  const loadFullSettings = useCallback(async () => {
-    if (!user) return;
+  const loadFullSettings = useCallback(async (force = false) => {
+    if (!user && !force) return;
     try {
       const { data } = await api.get('/settings');
       setSettings((s) => ({ ...s, ...data }));
@@ -59,7 +59,9 @@ export function AppProvider({ children }) {
     const normalized = normalizeUser(data.user);
     localStorage.setItem('cg_user', JSON.stringify(normalized));
     setUser(normalized);
-    await loadFullSettings();
+    // The callback may still close over the pre-login (null) user. Force the
+    // settings request after credentials are accepted.
+    await loadFullSettings(true);
     return normalized;
   };
 
