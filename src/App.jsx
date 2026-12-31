@@ -24,6 +24,7 @@ import ActivityLog from './pages/ActivityLog';
 import HRPayroll from './pages/HRPayroll';
 import RolesPermissions from './pages/RolesPermissions';
 import SalaryPayments from './pages/SalaryPayments';
+import AppErrorBoundary from './components/AppErrorBoundary';
 
 function Protected({ children }) {
   const { user } = useApp();
@@ -72,9 +73,11 @@ function Shell() {
 export default function App() {
   return (
     <AppProvider>
-      <HashRouter>
-        <Shell />
-      </HashRouter>
+      <AppErrorBoundary>
+        <HashRouter>
+          <Shell />
+        </HashRouter>
+      </AppErrorBoundary>
     </AppProvider>
   );
 }
