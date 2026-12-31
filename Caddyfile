@@ -1,0 +1,11 @@
+{$DOMAIN} {
+    encode zstd gzip
+    reverse_proxy app:4000
+
+    # Caddy automatically obtains and renews HTTPS certificates for the domain.
+    header {
+        Strict-Transport-Security "max-age=31536000; includeSubDomains"
+        X-Content-Type-Options "nosniff"
+        Referrer-Policy "strict-origin-when-cross-origin"
+    }
+}
