@@ -32,6 +32,8 @@ const NAV = [
   ]},
 ];
 
+const roleLabel = (role) => typeof role === 'string' ? role : (role && typeof role === 'object' ? (role.name || role.role || '') : '');
+
 export default function Sidebar() {
   const { user, settings, logout, hasPermission, hasAnyPermission } = useApp();
   return (
@@ -46,7 +48,7 @@ export default function Sidebar() {
         return <div key={sec.section}><div className="nav-section-label">{sec.section}</div>{items.map(it => <NavLink key={it.to} to={it.to} className={({isActive}) => 'nav-link'+(isActive?' active':'')}><span>{it.icon}</span> {it.label}</NavLink>)}</div>;
       })}
       <div className="sidebar-footer">
-        <div className="sidebar-user"><div>{user?.name}</div><div className="role-badge">{user?.is_super_admin ? 'Super Admin' : ((user?.roles || []).join(' + ') || user?.role)}</div></div>
+        <div className="sidebar-user"><div>{user?.name}</div><div className="role-badge">{user?.is_super_admin ? 'Super Admin' : ((Array.isArray(user?.roles) ? user.roles.map(roleLabel).filter(Boolean).join(' + ') : '') || roleLabel(user?.role))}</div></div>
         <NavLink to="/my-account" className="btn btn-outline btn-sm btn-block" style={{marginTop:10}}>🔑 My Account</NavLink>
         <button className="btn btn-outline btn-sm btn-block" style={{marginTop:8}} onClick={logout}>Log Out</button>
       </div>
