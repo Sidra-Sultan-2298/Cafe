@@ -22,5 +22,6 @@ RUN mkdir -p /app/backend/data && chown -R node:node /app
 USER node
 
 EXPOSE 4000
+VOLUME ["/app/backend/data"]
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 CMD node -e "fetch('http://127.0.0.1:4000/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
-CMD ["sh", "-c", "[ -f \"${CG_DATA_DIR:-/app/backend/data}/cafe.db\" ] || node backend/db/seed.js; exec node backend/server.js"]
+CMD ["node", "backend/server.js"]
