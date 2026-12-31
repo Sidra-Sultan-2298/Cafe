@@ -19,5 +19,6 @@ export function Toast({ message, onDone }) {
     return () => clearTimeout(t);
   }, [message]);
   if (!message) return null;
-  return <div className="toast">{message}</div>;
+  const text = typeof message === 'string' ? message : (message && typeof message === 'object' ? (typeof message.message === 'string' ? message.message : JSON.stringify(message)) : String(message));
+  return <div className="toast">{text}</div>;
 }
