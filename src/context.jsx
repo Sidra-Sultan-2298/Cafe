@@ -5,10 +5,22 @@ import api from './api';
 const AppCtx = createContext(null);
 export const useApp = () => useContext(AppCtx);
 
+// Normalize the different admin fields returned by older and newer API versions.
+// Only an explicitly named Super Admin is promoted; ordinary staff permissions stay unchanged.
+function normalizeUser(value) {
+  if (!value || typeof value !== 'object') return value;
+  const roleNames = [value.role, value.role_name, value.roleName, ...(Array.isArray(value.roles) ? value.roles : [])]
+    .filter(Boolean).map(role => String(typeof role === 'object' ? (role.name || role.role || '') : role).trim().toLowerCase().replace(/[_-]+/g, ' '));
+  const isSuperAdmin = value.is_super_admin === true || value.isSuperAdmin === true ||
+    roleNames.some(role => role === 'super admin' || role === 'superadmin');
+  return { ...value, is_super_admin: isSuperAdmin, permissions: Array.isArray(value.permissions) ? value.permissions : [] };
+}
+
 export function AppProvider({ children }) {
   const [user, setUser] = useState(() => {
     const raw = localStorage.getItem('cg_user');
-    return raw ? JSON.parse(raw) : null;
+    if (!raw) return null;
+    try { return normalizeUser(JSON.parse(raw)); } catch { return null; }
   });
   const [settings, setSettings] = useState({
     cafe_name: 'The Common Grounds', cafe_tagline: '', cafe_logo: '', theme: 'light', language: 'en',
@@ -33,7 +45,7 @@ export function AppProvider({ children }) {
   useEffect(() => { if (user) loadFullSettings(); }, [user, loadFullSettings]);
   useEffect(() => {
     if (!localStorage.getItem('cg_token')) return;
-    api.get('/auth/me').then(({data}) => { setUser(data); localStorage.setItem('cg_user', JSON.stringify(data)); }).catch(() => {});
+    api.get('/auth/me').then(({data}) => { const normalized = normalizeUser(data); setUser(normalized); localStorage.setItem('cg_user', JSON.stringify(normalized)); }).catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -44,10 +56,11 @@ export function AppProvider({ children }) {
   const login = async (username, password) => {
     const { data } = await api.post('/auth/login', { username, password });
     localStorage.setItem('cg_token', data.token);
-    localStorage.setItem('cg_user', JSON.stringify(data.user));
-    setUser(data.user);
+    const normalized = normalizeUser(data.user);
+    localStorage.setItem('cg_user', JSON.stringify(normalized));
+    setUser(normalized);
     await loadFullSettings();
-    return data.user;
+    return normalized;
   };
 
   const logout = () => {
