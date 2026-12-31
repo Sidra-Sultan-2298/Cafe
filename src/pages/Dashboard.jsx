@@ -5,6 +5,11 @@ import { useApp } from '../context';
 
 const emptyDashboard = { today_sales: 0, today_profit: 0, today_orders: 0, active_tables: 0, low_stock: [], top_products: [] };
 const number = (value) => Number.isFinite(Number(value)) ? Number(value) : 0;
+const readableError = (value, fallback) => {
+  if (typeof value === 'string') return value;
+  if (value && typeof value === 'object') return value.message || value.error || fallback;
+  return fallback;
+};
 
 export default function Dashboard() {
   const { user, settings } = useApp();
@@ -28,7 +33,7 @@ export default function Dashboard() {
         top_products: Array.isArray(result.top_products) ? result.top_products : [],
       });
     } catch (err) {
-      setError(err.response?.data?.error || err.message || 'Dashboard data could not be loaded. Check the API connection.');
+      setError(readableError(err.response?.data?.error, err.message || 'Dashboard data could not be loaded. Check the API connection.'));
     } finally {
       setLoading(false);
     }
