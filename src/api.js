@@ -15,7 +15,9 @@ api.interceptors.response.use(
     if (err.response?.status === 401) {
       localStorage.removeItem('cg_token');
       localStorage.removeItem('cg_user');
-      if (!location.pathname.includes('login')) location.href = '/login';
+      // This app uses HashRouter; redirect within the hash so Vercel never
+      // receives a non-existent /login server path.
+      if (!location.hash.includes('/login')) location.hash = '#/login';
     }
     return Promise.reject(err);
   }
